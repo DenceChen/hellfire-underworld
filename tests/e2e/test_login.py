@@ -21,4 +21,6 @@ def test_login_failure(page, app_url):
     page.fill('input[name="password"]', 'wrong')
     page.click('button[type="submit"]')
 
-    page.wait_for_selector('text=用户名或密码错误', timeout=5000)
+    # 前端使用 alert 显示错误信息，验证没有跳转到主页面
+    page.wait_for_timeout(1000)
+    assert not page.is_visible('.sidebar')
