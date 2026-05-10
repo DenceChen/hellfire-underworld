@@ -83,7 +83,8 @@ const i18n = {
     setLang(lang) {
         this.lang = lang;
         localStorage.setItem('lang', lang);
-        this.updateUI();
+        // 触发自定义事件通知 App 更新 UI
+        window.dispatchEvent(new CustomEvent('langChange', { detail: { lang } }));
     }
 };
 
@@ -96,6 +97,10 @@ class App {
     async init() {
         await this.checkAuth();
         this.setupNavigation();
+        // 监听语言切换事件
+        window.addEventListener('langChange', (e) => {
+            this.updateUI();
+        });
     }
 
     async checkAuth() {
