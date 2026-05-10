@@ -2,37 +2,37 @@ app.pages['users'] = function() {
     return `
         <div class="card">
             <div class="card-header">
-                <span class="card-title">👥 用户管理</span>
-                <button class="btn btn-primary btn-small" onclick="app.showUserForm()">+ 新增用户</button>
+                <span class="card-title">👥 ${i18n.t('users')}</span>
+                <button class="btn btn-primary btn-small" onclick="app.showUserForm()">+ ${i18n.t('addNew')}</button>
             </div>
             <div class="card-body">
                 <div class="search-bar">
-                    <input type="text" id="user-search" class="search-input" placeholder="搜索用户名...">
+                    <input type="text" id="user-search" class="search-input" placeholder="${i18n.t('search')}">
                 </div>
                 <div id="user-form" style="display:none; margin-bottom:20px;">
                     <div class="form-section">
                         <form id="user-form-inner" onsubmit="app.submitUserForm(event)">
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label>用户名</label>
+                                    <label>${i18n.t('username')}</label>
                                     <input type="text" name="username" required>
                                 </div>
                                 <div class="form-group">
-                                    <label>姓名</label>
+                                    <label>${i18n.lang === 'zh' ? '姓名' : 'Full Name'}</label>
                                     <input type="text" name="full_name" required>
                                 </div>
                                 <div class="form-group">
-                                    <label>密码</label>
+                                    <label>${i18n.t('password')}</label>
                                     <input type="password" name="password" required>
                                 </div>
                                 <div class="form-group">
-                                    <label>角色ID</label>
+                                    <label>${i18n.t('role')} ID</label>
                                     <input type="number" name="role_id" required>
                                 </div>
                             </div>
                             <div class="form-actions">
-                                <button type="submit" class="btn btn-primary">保存</button>
-                                <button type="button" class="btn btn-secondary" onclick="app.hideUserForm()">取消</button>
+                                <button type="submit" class="btn btn-primary">${i18n.t('save')}</button>
+                                <button type="button" class="btn btn-secondary" onclick="app.hideUserForm()">${i18n.t('cancel')}</button>
                             </div>
                         </form>
                     </div>
@@ -63,7 +63,7 @@ app.submitUserForm = async function(e) {
     };
     try {
         await api.users.create(data);
-        alert('创建成功');
+        alert(i18n.lang === 'zh' ? '创建成功' : 'Created successfully');
         this.hideUserForm();
         this.loadUsers();
     } catch (err) {
@@ -76,19 +76,19 @@ app.loadUsers = async function() {
         const result = await api.users.list({});
         const list = document.getElementById('user-list');
         if (result.data.items.length === 0) {
-            list.innerHTML = '<p style="color:var(--text-dim); text-align:center; padding:30px;">暂无用户</p>';
+            list.innerHTML = `<p style="color:var(--text-dim); text-align:center; padding:30px;">${i18n.t('noRecords')}</p>`;
         } else {
             list.innerHTML = `
                 <div class="table-container">
                     <table>
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>用户名</th>
-                                <th>姓名</th>
-                                <th>角色</th>
-                                <th>状态</th>
-                                <th>创建时间</th>
+                                <th>${i18n.t('id')}</th>
+                                <th>${i18n.t('username')}</th>
+                                <th>${i18n.lang === 'zh' ? '姓名' : 'Full Name'}</th>
+                                <th>${i18n.t('role')}</th>
+                                <th>${i18n.t('status')}</th>
+                                <th>${i18n.t('createdAt')}</th>
                             </tr>
                         </thead>
                         <tbody>

@@ -2,37 +2,37 @@ app.pages['souls'] = function() {
     return `
         <div class="card">
             <div class="card-header">
-                <span class="card-title">👻 亡魂列表</span>
-                <button class="btn btn-primary btn-small" onclick="app.showSoulForm()">+ 新增亡魂</button>
+                <span class="card-title">👻 ${i18n.t('souls')}</span>
+                <button class="btn btn-primary btn-small" onclick="app.showSoulForm()">+ ${i18n.t('addNew')}</button>
             </div>
             <div class="card-body">
                 <div class="search-bar">
-                    <input type="text" id="soul-search" class="search-input" placeholder="搜索亡魂姓名...">
+                    <input type="text" id="soul-search" class="search-input" placeholder="${i18n.t('search')}">
                 </div>
                 <div id="soul-form" style="display:none; margin-bottom:20px;">
                     <div class="form-section">
                         <form id="soul-form-inner" onsubmit="app.submitSoulForm(event)">
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label>姓名</label>
+                                    <label>${i18n.t('name')}</label>
                                     <input type="text" name="name" required>
                                 </div>
                                 <div class="form-group">
-                                    <label>死亡时间</label>
+                                    <label>${i18n.t('deathTime')}</label>
                                     <input type="datetime-local" name="death_time" required>
                                 </div>
                                 <div class="form-group">
-                                    <label>死因</label>
+                                    <label>${i18n.t('deathCause')}</label>
                                     <input type="text" name="death_cause">
                                 </div>
                                 <div class="form-group">
-                                    <label>籍贯</label>
+                                    <label>${i18n.lang === 'zh' ? '籍贯' : 'Hometown'}</label>
                                     <input type="text" name="hometown">
                                 </div>
                             </div>
                             <div class="form-actions">
-                                <button type="submit" class="btn btn-primary">保存</button>
-                                <button type="button" class="btn btn-secondary" onclick="app.hideSoulForm()">取消</button>
+                                <button type="submit" class="btn btn-primary">${i18n.t('save')}</button>
+                                <button type="button" class="btn btn-secondary" onclick="app.hideSoulForm()">${i18n.t('cancel')}</button>
                             </div>
                         </form>
                     </div>
@@ -63,7 +63,7 @@ app.submitSoulForm = async function(e) {
     };
     try {
         await api.souls.create(data);
-        alert('创建成功');
+        alert(i18n.lang === 'zh' ? '创建成功' : 'Created successfully');
         this.hideSoulForm();
         this.loadSouls();
     } catch (err) {
@@ -76,20 +76,20 @@ app.loadSouls = async function() {
         const result = await api.souls.list({});
         const list = document.getElementById('soul-list');
         if (result.data.items.length === 0) {
-            list.innerHTML = '<p style="color:var(--text-dim); text-align:center; padding:30px;">暂无亡魂记录</p>';
+            list.innerHTML = `<p style="color:var(--text-dim); text-align:center; padding:30px;">${i18n.t('noRecords')}</p>`;
         } else {
             list.innerHTML = `
                 <div class="table-container">
                     <table>
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>姓名</th>
-                                <th>死亡时间</th>
-                                <th>死因</th>
-                                <th>当前步骤</th>
-                                <th>状态</th>
-                                <th>操作</th>
+                                <th>${i18n.t('id')}</th>
+                                <th>${i18n.t('name')}</th>
+                                <th>${i18n.t('deathTime')}</th>
+                                <th>${i18n.t('deathCause')}</th>
+                                <th>${i18n.t('currentStep')}</th>
+                                <th>${i18n.t('status')}</th>
+                                <th>${i18n.t('action')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -102,7 +102,7 @@ app.loadSouls = async function() {
                                     <td><span class="status-badge pending">${s.current_step}</span></td>
                                     <td><span class="status-badge ${s.status === 'under_trial' ? 'active' : s.status === 'reincarnated' ? 'completed' : 'pending'}">${s.status}</span></td>
                                     <td>
-                                        <button class="btn btn-secondary btn-small" onclick="app.advanceSoul(${s.id})">推进流程</button>
+                                        <button class="btn btn-secondary btn-small" onclick="app.advanceSoul(${s.id})">${i18n.t('advance')}</button>
                                     </td>
                                 </tr>
                             `).join('')}
@@ -119,7 +119,7 @@ app.loadSouls = async function() {
 app.advanceSoul = async function(id) {
     try {
         await api.souls.advance(id);
-        alert('流程已推进');
+        alert(i18n.lang === 'zh' ? '流程已推进' : 'Step advanced');
         this.loadSouls();
     } catch (e) {
         alert(e.message);

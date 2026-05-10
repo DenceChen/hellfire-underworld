@@ -6,33 +6,33 @@ app.pages['dashboard'] = function() {
                     <div class="stat-icon">👻</div>
                 </div>
                 <div class="stat-value" id="stat-total">0</div>
-                <div class="stat-label">亡魂总数</div>
+                <div class="stat-label">${i18n.t('totalSouls')}</div>
             </div>
             <div class="stat-card orange">
                 <div class="stat-header">
                     <div class="stat-icon orange">⏳</div>
                 </div>
                 <div class="stat-value" id="stat-pending">0</div>
-                <div class="stat-label">待处理</div>
+                <div class="stat-label">${i18n.t('pending')}</div>
             </div>
             <div class="stat-card purple">
                 <div class="stat-header">
                     <div class="stat-icon purple">⚖️</div>
                 </div>
                 <div class="stat-value" id="stat-trial">0</div>
-                <div class="stat-label">审理中</div>
+                <div class="stat-label">${i18n.t('underTrial')}</div>
             </div>
             <div class="stat-card green">
                 <div class="stat-header">
                     <div class="stat-icon green">🔄</div>
                 </div>
                 <div class="stat-value" id="stat-reincarnated">0</div>
-                <div class="stat-label">已投胎</div>
+                <div class="stat-label">${i18n.t('reincarnated')}</div>
             </div>
         </div>
         <div class="card">
             <div class="card-header">
-                <span class="card-title">📋 待办任务</span>
+                <span class="card-title">📋 ${i18n.t('todoTasks')}</span>
             </div>
             <div class="card-body">
                 <div id="pending-list"></div>
@@ -53,17 +53,17 @@ app.loadDashboard = async function() {
         const pending = await api.dashboard.pending();
         const list = document.getElementById('pending-list');
         if (pending.data.length === 0) {
-            list.innerHTML = '<p style="color:var(--text-dim); text-align:center; padding:30px;">暂无待办任务</p>';
+            list.innerHTML = `<p style="color:var(--text-dim); text-align:center; padding:30px;">${i18n.t('noTasks')}</p>`;
         } else {
             list.innerHTML = `
                 <div class="table-container">
                     <table>
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>姓名</th>
-                                <th>当前步骤</th>
-                                <th>状态</th>
+                                <th>${i18n.t('id')}</th>
+                                <th>${i18n.t('name')}</th>
+                                <th>${i18n.t('currentStep')}</th>
+                                <th>${i18n.t('status')}</th>
                             </tr>
                         </thead>
                         <tbody>
