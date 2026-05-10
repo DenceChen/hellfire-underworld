@@ -15,7 +15,7 @@ def app():
         db.drop_all()
 
 def test_role_creation(app):
-    role = Role(name='酆都大帝', permissions=['admin'], region_scope='all')
+    role = Role(name='测试角色_酆都大帝', permissions=['admin'], region_scope='all')
     db.session.add(role)
     db.session.commit()
     assert role.id is not None
