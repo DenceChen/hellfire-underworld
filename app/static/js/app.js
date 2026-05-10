@@ -279,9 +279,9 @@ class App {
 
     setupNavigation() {
         document.addEventListener('click', (e) => {
-            if (e.target.matches('[data-page]')) {
+            const link = e.target.closest('.menu-link');
+            if (link && link.dataset.page) {
                 e.preventDefault();
-                const link = e.target.closest('.menu-link');
                 const page = link.dataset.page;
                 document.querySelectorAll('.menu-link').forEach(a => a.classList.remove('active'));
                 link.classList.add('active');
