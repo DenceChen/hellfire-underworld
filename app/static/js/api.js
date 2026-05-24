@@ -64,5 +64,10 @@ const api = {
     dashboard: {
         stats: () => api.request('GET', '/dashboard/stats'),
         pending: () => api.request('GET', '/dashboard/pending')
+    },
+
+    audit: {
+        list: (params) => api.request('GET', `/audit/logs?${new URLSearchParams(params)}`),
+        get: (id) => api.request('GET', `/audit/logs/${id}`)
     }
 };

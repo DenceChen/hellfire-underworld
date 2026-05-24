@@ -1,10 +1,11 @@
 from app.extensions import db
 from app.models import Trial, Soul
+from app.services.audit_service import AuditService
 from datetime import datetime
 
 class TrialService:
     @staticmethod
-    def create_trial(soul_id, data, judge_id):
+    def create_trial(soul_id, data, judge_id, user_id=None, ip_address=None):
         trial = Trial(
             soul_id=soul_id,
             trial_type=data['trial_type'],
@@ -14,6 +15,17 @@ class TrialService:
         )
         db.session.add(trial)
         db.session.commit()
+
+        # 记录审计日志
+        if user_id:
+            AuditService.record_action(
+                action='created',
+                actor_id=user_id,
+                object_type='trial',
+                object_id=trial.id,
+                new_value={'soul_id': soul_id, 'trial_type': data['trial_type']},
+                ip_address=ip_address
+            )
         return trial
 
     @staticmethod
@@ -41,16 +53,29 @@ class TrialService:
         return Trial.query.get(trial_id)
 
     @staticmethod
-    def submit_verdict(trial_id, verdict, sentence, notes=None):
+    def submit_verdict(trial_id, verdict, sentence, notes=None, user_id=None, ip_address=None):
         trial = Trial.query.get(trial_id)
         if not trial:
             return None
+        old_value = {'status': trial.status, 'verdict': trial.verdict}
         trial.verdict = verdict
         trial.sentence = sentence
         trial.notes = notes
         trial.status = 'completed'
         trial.updated_at = datetime.utcnow()
         db.session.commit()
+
+        # 记录审计日志
+        if user_id:
+            AuditService.record_action(
+                action='status_changed',
+                actor_id=user_id,
+                object_type='trial',
+                object_id=trial.id,
+                old_value=old_value,
+                new_value={'status': trial.status, 'verdict': verdict, 'sentence': sentence},
+                ip_address=ip_address
+            )
         return trial
 
     @staticmethod

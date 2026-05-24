@@ -1,16 +1,27 @@
 from app.extensions import db
 from app.models import User
+from app.services.audit_service import AuditService
 from flask_login import login_user, logout_user
 from datetime import datetime
 
 class AuthService:
     @staticmethod
-    def login(username, password):
+    def login(username, password, ip_address=None):
         user = User.query.filter_by(username=username).first()
         if user and user.check_password(password):
             user.last_login = datetime.utcnow()
             db.session.commit()
             login_user(user)
+
+            # 记录审计日志
+            AuditService.record_action(
+                action='login',
+                actor_id=user.id,
+                object_type='user',
+                object_id=user.id,
+                new_value={'username': username},
+                ip_address=ip_address
+            )
             return user
         return None
 

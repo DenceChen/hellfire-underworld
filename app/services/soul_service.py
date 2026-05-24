@@ -1,10 +1,11 @@
 from app.extensions import db
 from app.models import Soul
+from app.services.audit_service import AuditService
 from datetime import datetime
 
 class SoulService:
     @staticmethod
-    def create_soul(data, user_id):
+    def create_soul(data, user_id, ip_address=None):
         death_time = data['death_time']
         if isinstance(death_time, str):
             death_time = datetime.strptime(death_time, '%Y-%m-%d %H:%M:%S')
@@ -21,6 +22,16 @@ class SoulService:
         )
         db.session.add(soul)
         db.session.commit()
+
+        # 记录审计日志
+        AuditService.record_action(
+            action='created',
+            actor_id=user_id,
+            object_type='soul',
+            object_id=soul.id,
+            new_value=soul.to_dict(),
+            ip_address=ip_address
+        )
         return soul
 
     @staticmethod
@@ -46,21 +57,36 @@ class SoulService:
         return Soul.query.get(soul_id)
 
     @staticmethod
-    def update_soul(soul_id, data):
+    def update_soul(soul_id, data, user_id=None, ip_address=None):
         soul = Soul.query.get(soul_id)
         if not soul:
             return None
+        old_value = soul.to_dict()
         for key, value in data.items():
             if hasattr(soul, key):
                 setattr(soul, key, value)
         db.session.commit()
+
+        # 记录审计日志
+        if user_id:
+            AuditService.record_action(
+                action='updated',
+                actor_id=user_id,
+                object_type='soul',
+                object_id=soul.id,
+                old_value=old_value,
+                new_value=soul.to_dict(),
+                ip_address=ip_address
+            )
         return soul
 
     @staticmethod
-    def advance_soul_step(soul_id):
+    def advance_soul_step(soul_id, user_id=None, ip_address=None):
         soul = Soul.query.get(soul_id)
         if not soul:
             return None
+        old_value = soul.to_dict()
+        old_step = soul.current_step
         soul.advance_step()
         if soul.current_step == 'registered':
             soul.status = 'under_trial'
@@ -71,6 +97,18 @@ class SoulService:
         elif soul.current_step == 'reincarnated':
             soul.status = 'reincarnated'
         db.session.commit()
+
+        # 记录审计日志
+        if user_id:
+            AuditService.record_action(
+                action='status_changed',
+                actor_id=user_id,
+                object_type='soul',
+                object_id=soul.id,
+                old_value={'current_step': old_step},
+                new_value={'current_step': soul.current_step},
+                ip_address=ip_address
+            )
         return soul
 
     @staticmethod

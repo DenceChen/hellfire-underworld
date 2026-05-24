@@ -13,7 +13,8 @@ def login():
     if not username or not password:
         return jsonify({'code': 400, 'message': '用户名和密码不能为空'}), 400
 
-    user = AuthService.login(username, password)
+    ip_address = request.remote_addr
+    user = AuthService.login(username, password, ip_address)
     if user:
         return jsonify({
             'code': 200,

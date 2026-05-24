@@ -40,7 +40,8 @@ def get_soul(soul_id):
 @permission_required('soul.create')
 def create_soul():
     data = request.get_json()
-    soul = SoulService.create_soul(data, current_user.id)
+    ip_address = request.remote_addr
+    soul = SoulService.create_soul(data, current_user.id, ip_address)
     return jsonify({'code': 201, 'data': {'id': soul.id, 'name': soul.name}}), 201
 
 @bp.route('/<int:soul_id>', methods=['PUT'])
@@ -48,7 +49,8 @@ def create_soul():
 @permission_required('soul.update')
 def update_soul(soul_id):
     data = request.get_json()
-    soul = SoulService.update_soul(soul_id, data)
+    ip_address = request.remote_addr
+    soul = SoulService.update_soul(soul_id, data, current_user.id, ip_address)
     if not soul:
         return jsonify({'code': 404, 'message': '亡魂不存在'}), 404
     return jsonify({'code': 200, 'message': '更新成功'})
@@ -65,7 +67,8 @@ def delete_soul(soul_id):
 @bp.route('/<int:soul_id>/advance', methods=['POST'])
 @login_required
 def advance_soul(soul_id):
-    soul = SoulService.advance_soul_step(soul_id)
+    ip_address = request.remote_addr
+    soul = SoulService.advance_soul_step(soul_id, current_user.id, ip_address)
     if not soul:
         return jsonify({'code': 404, 'message': '亡魂不存在'}), 404
     return jsonify({'code': 200, 'data': {'current_step': soul.current_step}})
