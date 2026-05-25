@@ -44,8 +44,8 @@ def test_monkey_form_interactions(page, app_url):
     page.click('a[data-page="souls"]')
     page.wait_for_timeout(500)
 
-    # 点击新增按钮
-    page.click('button:has-text("新增亡魂")')
+    # 点击新增按钮 - 实际文本是 "+ 新增"
+    page.click('button:has-text("+ 新增")')
     page.wait_for_timeout(300)
 
     # 随机填写表单
@@ -183,15 +183,15 @@ def test_monkey_modal_interaction(page, app_url):
     page.click('a[data-page="souls"]')
     page.wait_for_timeout(500)
 
-    # 打开模态框
-    page.click('button:has-text("新增亡魂")')
+    # 打开模态框 - 使用正确的按钮文本
+    page.click('button:has-text("+ 新增")')
     page.wait_for_timeout(300)
 
     # 各种方式关闭模态框
     page.keyboard.press('Escape')  # ESC关闭
     page.wait_for_timeout(200)
 
-    page.click('button:has-text("新增亡魂")')
+    page.click('button:has-text("+ 新增")')
     page.wait_for_timeout(300)
     page.click('button:has-text("取消")')  # 取消按钮关闭
     page.wait_for_timeout(200)
@@ -234,7 +234,7 @@ def test_monkey_long_text_input(page, app_url):
     page.click('a[data-page="souls"]')
     page.wait_for_timeout(500)
 
-    page.click('button:has-text("新增亡魂")')
+    page.click('button:has-text("+ 新增")')
     page.wait_for_timeout(300)
 
     # 超长名称
@@ -274,7 +274,7 @@ def test_monkey_xss_payload(page, app_url):
     for payload in xss_payloads:
         page.click('a[data-page="souls"]')
         page.wait_for_timeout(300)
-        page.click('button:has-text("新增亡魂")')
+        page.click('button:has-text("+ 新增")')
         page.wait_for_timeout(200)
         page.fill('input[name="name"]', payload)
         page.click('button:has-text("保存")')
