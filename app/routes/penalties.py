@@ -40,7 +40,7 @@ def execute_penalty(penalty_id):
 @login_required
 @permission_required('penalty.execute')
 def complete_penalty(penalty_id):
-    data = request.get_json()
+    data = request.get_json() or {}
     penalty = PenaltyService.complete_penalty(penalty_id, data.get('notes'))
     if not penalty:
         return jsonify({'code': 404, 'message': '刑罚不存在'}), 404

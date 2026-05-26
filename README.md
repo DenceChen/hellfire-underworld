@@ -1,6 +1,6 @@
-# 地府管理系统 (Underworld Management System)
+# 地府管理系统 · 幽冥殿堂 (Underworld Management System)
 
-基于中国传统神话"十殿阎罗"体系构建的完整地府办公管理系统。
+基于中国传统神话"十殿阎罗"体系构建的完整地府办公管理系统。UI 采用"幽冥殿堂"中式暗黑主题，以朱砂红、青铜金、墨色为核心配色。
 
 ## 功能特性
 
@@ -25,13 +25,16 @@
 - **人员管理** - 角色权限控制
 - **工作台** - 数据统计与待办任务
 - **公告系统** - 系统通知
+- **审计日志** - 操作审计追踪，支持过滤与导出
+- **国际化** - 中英文切换
 
 ## 技术栈
 
-- **后端**: Python 3.11 + Flask + SQLAlchemy
-- **前端**: HTML5 + JavaScript (SPA)
-- **数据库**: SQLite
-- **测试**: pytest + Playwright
+- **后端**: Python 3.11 + Flask + SQLAlchemy + Flask-Login
+- **前端**: HTML5 + Vanilla JavaScript (SPA) + CSS3
+- **UI 主题**: "幽冥殿堂" 中式暗黑主题（朱砂红/青铜金/墨色）
+- **数据库**: SQLite + bcrypt 密码加密
+- **测试**: pytest + pytest-flask + Playwright E2E
 
 ## 快速开始
 
@@ -87,22 +90,29 @@ python run.py
 │   ├── services/            # 业务逻辑
 │   ├── routes/              # API 路由
 │   └── static/              # 前端资源
-│       ├── css/style.css
+│       ├── css/style.css   # 幽冥殿堂主题
 │       ├── index.html
 │       └── js/
-│           ├── api.js
-│           ├── app.js
-│           ├── dashboard.js
-│           ├── souls.js
-│           └── users.js
+│           ├── api.js      # API 客户端
+│           ├── app.js      # SPA 主应用
+│           └── audit.js    # 审计日志管理
 ├── tests/                   # 测试
+│   ├── conftest.py          # 单元测试 fixtures
 │   ├── test_models.py
 │   ├── test_services.py
 │   ├── test_routes.py
-│   └── e2e/               # 端到端测试
+│   ├── test_audit_service.py
+│   └── e2e/                # 端到端测试
+│       ├── conftest.py     # Playwright fixtures
 │       ├── test_login.py
-│       ├── test_soul_flow.py
-│       └── test_admin.py
+│       ├── test_dashboard.py
+│       ├── test_souls_crud.py
+│       ├── test_users_crud.py
+│       ├── test_audit.py
+│       ├── test_monkey.py  # Monkey 混沌测试
+│       ├── test_stress.py  # 压力测试
+│       ├── test_regression.py # 回归测试
+│       └── README.md       # 测试理论文档
 ├── docs/                    # 文档
 │   ├── specs/              # 设计规格书
 │   └── plans/              # 实施计划
@@ -141,6 +151,9 @@ PYTHONPATH=. pytest tests/e2e/ -v
 ### 亡魂
 - `GET /api/souls` - 亡魂列表
 - `POST /api/souls` - 创建亡魂
+- `GET /api/souls/:id` - 亡魂详情
+- `PUT /api/souls/:id` - 更新亡魂
+- `DELETE /api/souls/:id` - 删除亡魂
 - `POST /api/souls/:id/advance` - 推进流程
 
 ### 审判
@@ -148,9 +161,29 @@ PYTHONPATH=. pytest tests/e2e/ -v
 - `POST /api/trials` - 创建审判
 - `POST /api/trials/:id/verdict` - 提交判决
 
+### 刑罚
+- `GET /api/penalties` - 刑罚列表
+- `POST /api/penalties` - 创建刑罚
+- `POST /api/penalties/:id/execute` - 执行刑罚
+- `POST /api/penalties/:id/complete` - 完成刑罚
+
 ### 投胎
+- `GET /api/reincarns` - 投胎列表
+- `POST /api/reincarns` - 创建投胎
 - `POST /api/reincarns/:id/forget` - 执行消忆
 - `POST /api/reincarns/:id/reincarnate` - 执行投胎
+
+### 用户
+- `GET /api/users` - 用户列表
+- `POST /api/users` - 创建用户
+- `GET /api/users/:id` - 用户详情
+- `PUT /api/users/:id` - 更新用户
+- `DELETE /api/users/:id` - 删除用户
+
+### 审计日志
+- `GET /api/audit/logs` - 审计日志列表（支持过滤）
+- `GET /api/audit/logs/:id` - 日志详情
+- `GET /api/audit/stats` - 审计统计
 
 ### 工作台
 - `GET /api/dashboard/stats` - 统计数据
@@ -175,10 +208,11 @@ PYTHONPATH=. pytest tests/e2e/ -v
 
 ## 开发团队
 
-本项目使用 Agent Team 并行开发：
-- **backend-dev** - 后端 API 开发
-- **frontend-dev** - 前端页面开发
-- **tester** - 测试开发
+本项目使用 Agent Team 并行开发，TDD 驱动：
+- **PM** - 项目管理，代码审查，文档维护
+- **frontend-dev** - 前端 UI 优化与验证
+- **backend-dev** - 后端 API 修复与优化
+- **tester** - E2E 测试、Monkey 测试、压力测试、回归测试
 
 ## 许可证
 

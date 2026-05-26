@@ -8,7 +8,7 @@ class TrialService:
     def create_trial(soul_id, data, judge_id, user_id=None, ip_address=None):
         trial = Trial(
             soul_id=soul_id,
-            trial_type=data['trial_type'],
+            trial_type=data.get('trial_type', 'pre_trial'),
             judge_id=judge_id,
             evidence=data.get('evidence'),
             status='pending'
@@ -23,7 +23,7 @@ class TrialService:
                 actor_id=user_id,
                 object_type='trial',
                 object_id=trial.id,
-                new_value={'soul_id': soul_id, 'trial_type': data['trial_type']},
+                new_value={'soul_id': soul_id, 'trial_type': trial.trial_type},
                 ip_address=ip_address
             )
         return trial

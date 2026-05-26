@@ -40,10 +40,10 @@ def execute_forget(reincarn_id):
 @login_required
 @permission_required('reincarn.execute')
 def execute_reincarnate(reincarn_id):
-    data = request.get_json()
+    data = request.get_json() or {}
     reincarn = ReincarnService.execute_reincarnate(
         reincarn_id,
-        data['six_realms'],
+        data.get('six_realms'),
         data.get('destination'),
         current_user.id
     )
